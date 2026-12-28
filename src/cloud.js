@@ -2,7 +2,6 @@ import { createClient } from '@supabase/supabase-js';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-const LEGACY_MIGRATION_KEY = 'plano_bcb_bnb_2027_cloud_migration_v1';
 const app = window.studyApp;
 
 const overlay = document.getElementById('cloudAuthOverlay');
@@ -18,7 +17,9 @@ const authFeedback = document.getElementById('authFeedback');
 const authEmail = document.getElementById('authEmail');
 const authPassword = document.getElementById('authPassword');
 const authUserLabel = document.getElementById('authUserLabel');
+const loginBtn = document.getElementById('loginBtn');
 const logoutBtn = document.getElementById('logoutBtn');
+const continueGuestBtn = document.getElementById('continueGuestBtn');
 const cloudAccountStatus = document.getElementById('cloudAccountStatus');
 
 let supabase = null;
@@ -42,22 +43,43 @@ function clearFeedback() {
   authFeedback.className = 'auth-feedback hidden';
 }
 
-function showAuth(message = '') {
+function openAuth() {
   overlay.classList.remove('hidden');
+  overlay.setAttribute('aria-hidden', 'false');
   authLoading.classList.add('hidden');
+  clearFeedback();
+
+  if (!supabase) {
+    authConfigError.classList.remove('hidden');
+    authForm.classList.add('hidden');
+    authModeArea.classList.add('hidden');
+    authTitle.textContent = 'Sincronização indisponível';
+    return;
+  }
+
+  authConfigError.classList.add('hidden');
   authForm.classList.remove('hidden');
   authModeArea.classList.remove('hidden');
-  if (message) setFeedback(message, 'error');
+  setAuthMode(authMode);
+  authEmail.focus();
 }
 
-function showApp(user) {
+function closeAuth() {
   overlay.classList.add('hidden');
-  activeUser = user;
-  authUserLabel.textContent = user.email || 'Conta conectada';
-  authUserLabel.classList.remove('hidden');
-  logoutBtn.classList.remove('hidden');
-  if (cloudAccountStatus) {
-    cloudAccountStatus.textContent = `Conta conectada: ${user.email || user.id}. Os dados são separados por usuário.`;
+  overlay.setAttribute('aria-hidden', 'true');
+  clearFeedback();
+}
+
+function setAccountButtons(user) {
+  if (user) {
+    loginBtn.classList.add('hidden');
+    authUserLabel.textContent = user.email || 'Conta conectada';
+    authUserLabel.classList.remove('hidden');
+    logoutBtn.classList.remove('hidden');
+  } else {
+    loginBtn.classList.remove('hidden');
+    authUserLabel.classList.add('hidden');
+    logoutBtn.classList.add('hidden');
   }
 }
 
@@ -67,8 +89,10 @@ function setCloudStatus(message, state = 'normal') {
   if (dot) {
     dot.style.background = state === 'error' ? '#e58b8b' : state === 'pending' ? '#e2bd70' : '#70d2a5';
   }
-  if (cloudAccountStatus && activeUser) {
-    cloudAccountStatus.textContent = `Conta: ${activeUser.email || activeUser.id} • ${message}`;
+  if (cloudAccountStatus) {
+    cloudAccountStatus.textContent = activeUser
+      ? `Conta: ${activeUser.email || activeUser.id} • ${message}`
+      : (message || 'Modo local: os dados ficam salvos neste navegador. Entre para ativar a sincronização na nuvem.');
   }
 }
 
@@ -126,16 +150,35 @@ async function writeCloud(payload, userId) {
   return saveChain;
 }
 
+function startGuestMode() {
+  if (activeUser) app.flushLocalSave?.();
+  activeUser = null;
+  loadedUserId = null;
+  loadingUserId = null;
+  cloudReady = false;
+  pendingPayload = null;
+  clearTimeout(saveTimer);
+  app.setStorageScope(null);
+  app.hydrateState(app.readStorageState());
+  setAccountButtons(null);
+  closeAuth();
+  setCloudStatus('Modo local ativo • alterações salvas neste navegador.');
+}
+
 async function activateUser(session) {
   const user = session?.user;
   if (!user) return;
   const userId = user.id;
   if (loadedUserId === userId || loadingUserId === userId) return;
 
+  // Persist pending edits before changing storage scope, then preserve the guest workspace.
+  app.flushLocalSave?.();
+  const guestState = app.getState();
   loadingUserId = userId;
   activeUser = user;
   cloudReady = false;
-  setCloudStatus('Carregando seus dados…', 'pending');
+  app.setStorageScope(userId);
+  setCloudStatus('Carregando seus dados da nuvem…', 'pending');
 
   try {
     const { data: remoteRow, error } = await supabase
@@ -146,61 +189,52 @@ async function activateUser(session) {
 
     if (error) throw error;
 
+    const perUserCache = parseStoredState(localStorage.getItem(userCacheKey(userId)) || '');
     if (remoteRow?.payload) {
-      app.hydrateState(remoteRow.payload);
-      saveUserCache(remoteRow.payload, userId);
-      cloudReady = true;
-      setCloudStatus(`Dados carregados da nuvem • última atualização ${new Date(remoteRow.updated_at).toLocaleString('pt-BR')}`);
-    } else {
-      const perUserCache = parseStoredState(localStorage.getItem(userCacheKey(userId)) || '');
-      let initialState = perUserCache;
+      const localSavedAt = Date.parse(perUserCache?.lastSaved || '') || 0;
+      const cloudSavedAt = Date.parse(remoteRow.updated_at || '') || 0;
 
-      // Migra automaticamente o localStorage legado apenas uma vez, para a primeira conta.
-      // Isso cobre atualizações no mesmo domínio/origem do navegador.
-      if (!initialState && localStorage.getItem(LEGACY_MIGRATION_KEY) !== 'done') {
-        const legacyState = parseStoredState(localStorage.getItem(app.storageKey) || '');
-        if (hasMeaningfulStudyData(legacyState)) initialState = legacyState;
-        localStorage.setItem(LEGACY_MIGRATION_KEY, 'done');
+      // Preserve account edits made offline: a newer account cache is uploaded to the cloud.
+      if (perUserCache && localSavedAt > cloudSavedAt) {
+        app.hydrateState(perUserCache);
+        saveUserCache(perUserCache, userId);
+        await writeCloud(perUserCache, userId);
+        cloudReady = true;
+        setCloudStatus('Alterações locais mais recentes foram recuperadas e sincronizadas na nuvem.');
+      } else {
+        // Cloud is authoritative when its copy is at least as recent as the local cache.
+        app.hydrateState(remoteRow.payload);
+        saveUserCache(remoteRow.payload, userId);
+        cloudReady = true;
+        setCloudStatus(`Dados carregados da nuvem • última atualização ${new Date(remoteRow.updated_at).toLocaleString('pt-BR')}`);
       }
-
-      if (!initialState) initialState = app.freshState();
+    } else {
+      // For a new account, bring the guest workspace into the cloud automatically.
+      const initialState = perUserCache || (hasMeaningfulStudyData(guestState) ? guestState : app.freshState());
       app.hydrateState(initialState);
       saveUserCache(initialState, userId);
       await writeCloud(initialState, userId);
       cloudReady = true;
-      setCloudStatus('Conta criada e dados iniciais sincronizados na nuvem.');
+      setCloudStatus(hasMeaningfulStudyData(guestState)
+        ? 'Seus estudos deste navegador foram importados para a nova conta.'
+        : 'Conta conectada e dados iniciais sincronizados na nuvem.');
     }
 
     loadedUserId = userId;
-    showApp(user);
+    setAccountButtons(user);
+    closeAuth();
   } catch (error) {
     console.error('Falha ao carregar dados do Supabase:', error);
     const perUserCache = parseStoredState(localStorage.getItem(userCacheKey(userId)) || '');
-    app.hydrateState(perUserCache || app.freshState());
+    app.hydrateState(perUserCache || guestState || app.freshState());
     cloudReady = false;
     loadedUserId = userId;
-    showApp(user);
-    setCloudStatus('Banco indisponível. As alterações ficarão em cache local até corrigir a conexão.', 'error');
+    setAccountButtons(user);
+    closeAuth();
+    setCloudStatus('Banco indisponível. Suas alterações ficam em cache local até a conexão ser restabelecida.', 'error');
   } finally {
     loadingUserId = null;
   }
-}
-
-function handleSignedOut() {
-  activeUser = null;
-  loadedUserId = null;
-  loadingUserId = null;
-  cloudReady = false;
-  pendingPayload = null;
-  clearTimeout(saveTimer);
-  authUserLabel.classList.add('hidden');
-  logoutBtn.classList.add('hidden');
-  app.hydrateState(app.freshState());
-  authPassword.value = '';
-  clearFeedback();
-  showAuth();
-  app.setSaveText('Entre para sincronizar seus dados na nuvem.');
-  if (cloudAccountStatus) cloudAccountStatus.textContent = 'Nenhuma conta conectada.';
 }
 
 function queueCloudSave(payload) {
@@ -259,6 +293,14 @@ function setAuthMode(mode) {
   authModeToggle.textContent = creating ? 'Entrar' : 'Criar conta';
 }
 
+loginBtn.addEventListener('click', openAuth);
+continueGuestBtn.addEventListener('click', closeAuth);
+overlay.addEventListener('click', (event) => {
+  if (event.target === overlay) closeAuth();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !overlay.classList.contains('hidden')) closeAuth();
+});
 authModeToggle.addEventListener('click', () => setAuthMode(authMode === 'signin' ? 'signup' : 'signin'));
 
 authForm.addEventListener('submit', async (event) => {
@@ -282,7 +324,7 @@ authForm.addEventListener('submit', async (event) => {
       if (data.session) {
         await activateUser(data.session);
       } else {
-        setFeedback('Conta criada. Verifique seu e-mail e confirme o cadastro antes de entrar.', 'success');
+        setFeedback('Conta criada. Verifique seu e-mail e confirme o cadastro antes de entrar. Você pode continuar estudando sem conta enquanto isso.', 'success');
       }
     } else {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -300,10 +342,11 @@ authForm.addEventListener('submit', async (event) => {
 logoutBtn.addEventListener('click', async () => {
   logoutBtn.disabled = true;
   try {
+    app.flushLocalSave?.();
     if (window.cloudSync) await window.cloudSync.flush();
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
-    handleSignedOut();
+    startGuestMode();
   } catch (error) {
     setCloudStatus(error?.message || 'Não foi possível sair da conta.', 'error');
   } finally {
@@ -324,11 +367,11 @@ window.addEventListener('online', async () => {
 });
 
 async function init() {
+  // The dashboard always opens in guest/local mode; authentication is optional.
+  startGuestMode();
+
   if (!SUPABASE_URL || !SUPABASE_KEY || SUPABASE_URL.includes('SEU-PROJETO')) {
-    authLoading.classList.add('hidden');
-    authConfigError.classList.remove('hidden');
-    authForm.classList.add('hidden');
-    authModeArea.classList.add('hidden');
+    setCloudStatus('Modo local ativo • configure o Supabase para habilitar a sincronização.');
     return;
   }
 
@@ -338,25 +381,20 @@ async function init() {
     });
 
     supabase.auth.onAuthStateChange((event, session) => {
-      // Adia chamadas de banco para fora do callback do Auth.
+      // Defer database calls outside the Auth callback.
       setTimeout(() => {
         if (session?.user) activateUser(session);
-        else if (event === 'SIGNED_OUT') handleSignedOut();
+        else if (event === 'SIGNED_OUT') startGuestMode();
       }, 0);
     });
 
     const { data, error } = await supabase.auth.getSession();
     if (error) throw error;
-    authLoading.classList.add('hidden');
-    authForm.classList.remove('hidden');
-    authModeArea.classList.remove('hidden');
-
     if (data.session) await activateUser(data.session);
-    else showAuth();
+    else setCloudStatus('Modo local ativo • entre para sincronizar seus estudos na nuvem.');
   } catch (error) {
     console.error('Erro ao inicializar Supabase Auth:', error);
-    authLoading.classList.add('hidden');
-    showAuth(error?.message || 'Não foi possível conectar ao Supabase. Confira a configuração.');
+    setCloudStatus('Modo local ativo • não foi possível conectar ao Supabase. Você pode continuar estudando neste navegador.', 'error');
   }
 }
 
