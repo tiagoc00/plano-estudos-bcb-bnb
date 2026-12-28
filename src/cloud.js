@@ -117,7 +117,9 @@ function hasMeaningfulStudyData(value) {
     Object.keys(value.weekChecks || {}).length ||
     Object.keys(value.roadmapChecks || {}).length ||
     (Array.isArray(value.doubts) && value.doubts.length) ||
-    (Array.isArray(value.records) && value.records.length)
+    (Array.isArray(value.records) && value.records.length) ||
+    (Array.isArray(value.simulations) && value.simulations.length) ||
+    (Array.isArray(value.flashcards) && value.flashcards.length)
   );
 }
 
