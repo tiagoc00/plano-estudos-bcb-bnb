@@ -17,6 +17,31 @@
 .auth-overlay.hidden{display:none!important}.auth-card{width:min(460px,100%);background:#fff;border-radius:20px;padding:26px;box-shadow:0 24px 80px rgba(0,0,0,.28)}.auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}.auth-logo{width:44px;height:44px;border-radius:13px;background:#e8f1f7;color:var(--navy);display:grid;place-items:center;font-size:22px}.auth-card h2{margin:0;color:var(--navy);font-size:22px}.auth-card p{color:var(--muted);font-size:13px;margin:6px 0 18px}.auth-card .field{margin:12px 0}.auth-card .field input{min-height:44px}.auth-card .btn{min-height:43px}.auth-feedback{padding:11px 12px;border-radius:10px;margin:12px 0;font-size:12px;background:#edf5f8;color:#38596b}.auth-feedback.error{background:#fbefef;color:#8d3e3e}.auth-feedback.success{background:#e8f5ee;color:#246b4d}.auth-secondary{background:transparent;border:0;color:var(--blue);font-weight:750;text-decoration:underline;padding:6px;cursor:pointer}.auth-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}.account-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.account-email{font-size:11px;color:#e7f0f7;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);padding:8px 10px;border-radius:999px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:650px){.auth-card{padding:21px}.account-actions{justify-content:flex-start;margin-top:12px}.account-email{max-width:100%}}
 
+
+/* Simulados e flashcards */
+.sim-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:15px}
+.sim-layout{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.15fr);gap:15px;align-items:start}
+.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:260px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd}
+.choice-item{display:flex;align-items:flex-start;gap:8px;font-size:12px;padding:7px;border-radius:8px;background:#fff;border:1px solid #edf1f4}
+.choice-item input{margin-top:2px;accent-color:var(--teal)}
+.sim-chart{display:grid;gap:11px}.sim-bar-row{display:grid;grid-template-columns:minmax(95px,150px) 1fr 48px;align-items:center;gap:9px;font-size:12px}.sim-bar-track{height:12px;border-radius:20px;background:#edf1f4;overflow:hidden}.sim-bar-track span{height:100%;display:block;border-radius:20px;background:linear-gradient(90deg,var(--teal),#62b9aa)}
+.sim-score{font-size:22px;font-weight:850;color:var(--navy)}
+.flashcard-layout{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr);gap:15px;align-items:start}
+.flash-review-card{min-height:260px;border:1px solid #cfdae3;border-radius:17px;background:linear-gradient(145deg,#fff,#f4f8fb);padding:26px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:var(--shadow)}
+.flash-review-card .flash-side-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:850;margin-bottom:12px}
+.flash-review-card .flash-main-text{font-size:clamp(18px,2.4vw,25px);line-height:1.45;color:var(--navy);font-weight:750;white-space:pre-wrap;overflow-wrap:anywhere}
+.flash-review-card .flash-context{font-size:12px;color:var(--muted);margin-top:16px}
+.flash-ratings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.flash-rating{border:0;border-radius:10px;padding:11px 7px;color:white;font-weight:800;font-size:12px;display:flex;flex-direction:column;gap:3px;align-items:center}
+.flash-rating small{font-size:10px;font-weight:600;opacity:.9}.flash-rating.again{background:#b64c4c}.flash-rating.hard{background:#bd8435}.flash-rating.good{background:#27836d}.flash-rating.easy{background:#3479ad}
+.flash-card-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:11px;background:white;padding:11px 12px;margin-bottom:8px}
+.flash-card-row strong{display:block;color:var(--navy);font-size:13px}.flash-card-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.flash-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.badge-due{background:#fff0e8;color:#9a4d28}.badge-new{background:#e8f1f8;color:#245d88}.badge-learn{background:#f9f2df;color:#8e6425}.badge-review{background:#e6f4ee;color:#267653}
+.sim-pill{display:inline-flex;border-radius:999px;padding:4px 8px;background:#edf3f7;color:#496175;font-size:10px;font-weight:750;margin:2px 3px 2px 0}
+@media(max-width:1100px){.sim-layout,.flashcard-layout{grid-template-columns:1fr}.sim-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.choice-grid{grid-template-columns:1fr}.flash-ratings{grid-template-columns:repeat(2,minmax(0,1fr))}.sim-bar-row{grid-template-columns:90px 1fr 42px}.sim-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -64,6 +89,9 @@
     <button class="nav-btn" data-view="content"><span class="nav-icon">☷</span>Conteúdo programático</button>
     <button class="nav-btn" data-view="doubts"><span class="nav-icon">✎</span>Caderno de dúvidas</button>
     <button class="nav-btn" data-view="performance"><span class="nav-icon">▥</span>Desempenho</button>
+    <div class="nav-label">Prática e revisão</div>
+    <button class="nav-btn" data-view="simulations"><span class="nav-icon">◉</span>Simulados FGV</button>
+    <button class="nav-btn" data-view="flashcards"><span class="nav-icon">▱</span>Flashcards</button>
     <button class="nav-btn" data-view="resources"><span class="nav-icon">⌁</span>Materiais e método</button>
     <div class="nav-label">Dados</div>
     <button class="nav-btn" data-view="backup"><span class="nav-icon">⇧</span>Backup e configurações</button>
@@ -154,6 +182,75 @@
         <div class="card"><h3>Acertos por disciplina</h3><div id="subjectAccuracy" class="bar-list"></div></div>
         <div class="card"><h3>Registros recentes</h3><div id="studyRecords"></div></div>
       </div>
+    </section>
+
+    <section class="view" id="view-simulations">
+      <div class="page-head"><div><div class="eyebrow">Treino de prova • FGV</div><h2>Simulados e evolução</h2><p>Registre simulados completos ou por disciplina, compare resultados e acompanhe sua evolução.</p></div><span class="pill blue">BCB • BNB • Ambos</span></div>
+      <div class="sim-summary">
+        <div class="card"><div class="stat-label">Simulados registrados</div><div class="stat-value" id="simCount">0</div><div class="stat-foot">Histórico acumulado</div></div>
+        <div class="card"><div class="stat-label">Questões respondidas</div><div class="stat-value" id="simQuestions">0</div><div class="stat-foot">Nos simulados cadastrados</div></div>
+        <div class="card"><div class="stat-label">Aproveitamento geral</div><div class="stat-value" id="simAccuracy">—</div><div class="stat-foot">Acertos ÷ questões</div></div>
+        <div class="card"><div class="stat-label">Tempo de prova</div><div class="stat-value" id="simTime">0h</div><div class="stat-foot">Tempo registrado</div></div>
+      </div>
+      <div class="sim-layout">
+        <div class="card">
+          <h3 id="simFormTitle">Registrar novo simulado</h3>
+          <form id="simForm">
+            <input type="hidden" id="simId">
+            <div class="form-grid">
+              <div class="field full"><label for="simTitle">Nome do simulado *</label><input id="simTitle" required maxlength="100" placeholder="Ex.: Simulado FGV – BCB Técnico 01"></div>
+              <div class="field"><label for="simExam">Concurso *</label><select id="simExam"><option value="BCB">Banco Central</option><option value="BNB">BNB</option><option value="BOTH">Ambos</option></select></div>
+              <div class="field"><label for="simDate">Data *</label><input id="simDate" type="date" required></div>
+              <div class="field"><label for="simTotal">Total de questões *</label><input id="simTotal" type="number" min="1" max="1000" value="80" required></div>
+              <div class="field"><label for="simCorrect">Acertos *</label><input id="simCorrect" type="number" min="0" max="1000" value="0" required></div>
+              <div class="field"><label for="simMinutes">Tempo (minutos)</label><input id="simMinutes" type="number" min="0" max="2000" value="180"></div>
+              <div class="field"><label for="simSource">Banca / origem</label><input id="simSource" maxlength="80" value="FGV" placeholder="Ex.: FGV, Cesgranrio"></div>
+              <div class="field full"><label>Disciplinas contempladas *</label><div class="choice-grid" id="simSubjectChoices"></div><small class="small-text">Selecione ao menos uma disciplina. Para “Ambos”, serão exibidas as matérias dos dois concursos e as compartilhadas.</small></div>
+              <div class="field full"><label for="simNotes">Observações (opcional)</label><textarea id="simNotes" placeholder="Ex.: dificuldade em Direito Administrativo; faltou tempo para revisar..." rows="3"></textarea></div>
+            </div>
+            <div class="btn-row" style="margin-top:12px"><button class="btn primary" type="submit" id="simSaveBtn">Salvar simulado</button><button class="btn" type="button" id="simClearBtn">Limpar</button></div>
+            <p class="small-text" style="margin-top:9px">O painel calcula o percentual de acertos (acertos ÷ questões). Não converte automaticamente em nota oficial, pois os pesos e critérios podem variar conforme o edital.</p>
+          </form>
+        </div>
+        <div class="grid" style="gap:15px">
+          <div class="card"><h3>Comparação por concurso</h3><div id="simExamComparison" class="sim-chart"><div class="empty">Registre seu primeiro simulado para iniciar a comparação.</div></div></div>
+          <div class="card"><h3>Evolução dos últimos simulados</h3><div id="simTimeline" class="sim-chart"><div class="empty">Seu histórico aparecerá aqui.</div></div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:15px"><div class="page-head" style="margin-bottom:10px"><div><h3>Histórico de simulados</h3><p>Compare aproveitamento, tempo e disciplinas em cada tentativa.</p></div><select id="simFilter" style="border:1px solid #cdd8e1;border-radius:9px;padding:9px;background:white"><option value="all">Todos</option><option value="BCB">Banco Central</option><option value="BNB">BNB</option><option value="BOTH">Ambos</option></select></div><div id="simHistory"></div></div>
+    </section>
+
+    <section class="view" id="view-flashcards">
+      <div class="page-head"><div><div class="eyebrow">Memorização ativa • repetição espaçada</div><h2>Flashcards</h2><p>Crie cartões curtos e revise no momento certo. O agendamento usa FSRS-7, algoritmo de repetição espaçada utilizado pelo Anki.</p></div><span class="pill green">FSRS-7 • retenção desejada 90%</span></div>
+      <div class="sim-summary">
+        <div class="card"><div class="stat-label">Cartões cadastrados</div><div class="stat-value" id="flashTotal">0</div><div class="stat-foot">Sua coleção</div></div>
+        <div class="card"><div class="stat-label">Para revisar agora</div><div class="stat-value" id="flashDue">0</div><div class="stat-foot">Vencidos e novos disponíveis</div></div>
+        <div class="card"><div class="stat-label">Revisados hoje</div><div class="stat-value" id="flashToday">0</div><div class="stat-foot">Cartões vistos hoje</div></div>
+        <div class="card"><div class="stat-label">Retenção nas revisões</div><div class="stat-value" id="flashRetention">—</div><div class="stat-foot">Respostas diferentes de “Errei”</div></div>
+      </div>
+      <div class="flashcard-layout">
+        <div class="card">
+          <h3 id="flashFormTitle">Criar flashcard</h3>
+          <form id="flashForm">
+            <input type="hidden" id="flashId">
+            <div class="field" style="margin-bottom:10px"><label for="flashFront">Frente — pergunta ou conceito *</label><textarea id="flashFront" required maxlength="400" placeholder="Ex.: Quais são os princípios expressos da Administração Pública?" rows="3"></textarea></div>
+            <div class="field" style="margin-bottom:10px"><label for="flashBack">Verso — resposta curta *</label><textarea id="flashBack" required maxlength="400" placeholder="Ex.: Legalidade, impessoalidade, moralidade, publicidade e eficiência." rows="3"></textarea></div>
+            <div class="form-grid">
+              <div class="field"><label for="flashExam">Concurso</label><select id="flashExam"><option value="Compartilhado">Compartilhado</option><option value="BCB">Banco Central</option><option value="BNB">BNB</option></select></div>
+              <div class="field"><label for="flashSubject">Disciplina</label><input id="flashSubject" list="subjectOptions3" placeholder="Ex.: Direito Administrativo"><datalist id="subjectOptions3"></datalist></div>
+              <div class="field full"><label for="flashTags">Tópico / tags (opcional)</label><input id="flashTags" maxlength="100" placeholder="Ex.: princípios, art. 37, CF"></div>
+            </div>
+            <div class="btn-row" style="margin-top:12px"><button class="btn primary" id="flashSaveBtn" type="submit">Adicionar cartão</button><button class="btn" id="flashClearBtn" type="button">Limpar</button></div>
+          </form>
+          <div class="callout" style="margin:14px 0 0"><strong>Como criar bons cartões:</strong> uma pergunta por cartão, resposta objetiva e sem copiar parágrafos inteiros. Prefira conceitos, diferenças, exceções, fórmulas e artigos importantes.</div>
+        </div>
+        <div class="card">
+          <div class="page-head" style="margin-bottom:12px"><div><h3>Sessão de revisão</h3><p id="flashQueueInfo">Comece pelos cartões vencidos e pelos novos dentro do limite diário.</p></div><button class="btn primary" id="flashStartBtn" type="button">Iniciar revisão</button></div>
+          <div id="flashReviewArea"><div class="empty">Seus flashcards aparecerão aqui. Crie alguns cartões e clique em “Iniciar revisão”.</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:15px"><div class="page-head" style="margin-bottom:10px"><div><h3>Minha coleção</h3><p>Filtre por concurso e acompanhe o estado de cada cartão.</p></div></div><div class="filterbar"><select id="flashFilterExam"><option value="all">Todos os concursos</option><option value="Compartilhado">Compartilhados</option><option value="BCB">Banco Central</option><option value="BNB">BNB</option></select><input id="flashFilterSearch" class="search" placeholder="Buscar pergunta, disciplina ou tag..."></div><div id="flashCollection"></div></div>
+      <div class="small-text" style="margin-top:12px">Metodologia: FSRS-7 com retenção desejada de 90%, quatro avaliações e agendamento por cartão. “Errei” significa que você não lembrou; use “Difícil” somente quando lembrou com esforço. O agendamento não é uma cópia do aplicativo Anki e não sincroniza automaticamente com ele.</div>
     </section>
 
     <section class="view" id="view-resources">
@@ -247,7 +344,7 @@ const curriculum=[
  {exam:'BCB',name:'Cidadania e Conduta Pública',priority:'Média',topics:['Ética no serviço público','Moral, valores e ética','Ética e democracia','Decreto 1.171/1994','Lei 8.112/1990: deveres e proibições','Responsabilidade administrativa','Lei 8.429/1992: improbidade administrativa']},
  {exam:'BCB',name:'Redação',priority:'Alta',topics:['Estrutura dissertativo-argumentativa','Leitura e delimitação do tema','Formulação de tese','Construção de argumentos e repertório','Coesão entre parágrafos','Introdução, desenvolvimento e conclusão','Clareza, precisão e norma-padrão','Planejamento em tempo limitado','Produção de texto entre 20 e 30 linhas','Revisão e reescrita']}
 ];
-function freshState(){return {version:1,checks:{},weekChecks:{},roadmapChecks:{},doubts:[],records:[],settings:{weeklyGoal:100,dailyHours:3,selectedWeek:null,selectedDay:null},lastSaved:null};}
+function freshState(){return {version:1,checks:{},weekChecks:{},roadmapChecks:{},doubts:[],records:[],simulations:[],flashcards:[],settings:{weeklyGoal:100,dailyHours:3,selectedWeek:null,selectedDay:null,flashcardNewPerDay:10,flashcardMaxReviews:100,flashcardDesiredRetention:0.9},lastSaved:null};}
 let state=loadState();
 const PLAN_START_DATE=new Date(2026,11,28,12,0,0); // Segunda-feira, 28/12/2026
 function getTodayPlanPosition(){const today=new Date();today.setHours(12,0,0,0);const start=new Date(PLAN_START_DATE);start.setHours(12,0,0,0);const diff=Math.floor((today-start)/86400000);if(diff>=0&&diff<105)return {week:Math.floor(diff/7),day:diff%7};return {week:0,day:(today.getDay()+6)%7};}
@@ -263,7 +360,7 @@ function setSaveText(t){const el=document.getElementById('saveText');if(el)el.te
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function localDateKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function weekKey(d=new Date()){const x=new Date(d);const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return localDateKey(x);}
-function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));if(name==='content')renderContent();if(name==='doubts')renderDoubts();if(name==='performance')renderPerformance();if(name==='roadmap')renderRoadmap();window.scrollTo({top:0,behavior:'smooth'});}
+function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));if(name==='content')renderContent();if(name==='doubts')renderDoubts();if(name==='performance')renderPerformance();if(name==='roadmap')renderRoadmap();if(name==='simulations')window.studyTools?.renderSimulations();if(name==='flashcards')window.studyTools?.renderFlashcards();window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
 function topicDone(i,j){return !!state.checks[i+'_'+j];}
 function topicStats(){let total=0,done=0;curriculum.forEach((s,i)=>s.topics.forEach((t,j)=>{total++;if(topicDone(i,j))done++;}));return {total,done,pct:total?Math.round(done/total*100):0};}
@@ -311,7 +408,7 @@ function importBackup(e){const file=e.target.files?.[0];if(!file)return;const re
 function clearAllData(){if(!confirm('Tem certeza de que deseja apagar todas as dúvidas, marcações e registros? Faça backup antes.'))return;if(!confirm('Confirmação final: esta ação não pode ser desfeita.'))return;state=freshState();saveState();clearNoteForm();renderAll();alert('Dados apagados. O plano voltou ao estado inicial.');}
 function saveSettings(){const goal=Number(document.getElementById('weeklyGoal').value),hours=Number(document.getElementById('dailyHours').value);if(goal<10||goal>1000){alert('Defina uma meta semanal entre 10 e 1000 questões.');return;}state.settings={weeklyGoal:goal,dailyHours:hours};queueSave();alert('Preferências salvas.');}
 function updateStorageSize(){try{const size=new Blob([localStorage.getItem(ACTIVE_STORAGE_KEY)||'']).size;document.getElementById('storageSize').textContent=size<1024?size+' B':(size/1024).toFixed(1).replace('.',',')+' KB';}catch(e){document.getElementById('storageSize').textContent='Indisponível';}}
-function renderAll(){fillSubjectOptions();renderToday();renderWeek();renderRoadmap();renderContent();renderDoubts();renderPerformance();renderDashboardStats();document.getElementById('weeklyGoal').value=state.settings.weeklyGoal;document.getElementById('dailyHours').value=state.settings.dailyHours;document.getElementById('studyDate').value=localDateKey();document.getElementById('welcomeDate').textContent='Hoje é '+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})+'. Siga um bloco por vez.';updateStorageSize();}
+function renderAll(){fillSubjectOptions();renderToday();renderWeek();renderRoadmap();renderContent();renderDoubts();renderPerformance();renderDashboardStats();document.getElementById('weeklyGoal').value=state.settings.weeklyGoal;document.getElementById('dailyHours').value=state.settings.dailyHours;document.getElementById('studyDate').value=localDateKey();document.getElementById('welcomeDate').textContent='Hoje é '+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})+'. Siga um bloco por vez.';updateStorageSize();window.studyTools?.renderAll();}
 
 window.studyApp = {
   getState: () => state,
@@ -329,6 +426,8 @@ window.studyApp = {
     renderAll();
   },
   setSaveText,
+  save: () => queueSave(),
+  getSubjectCatalog: () => curriculum.map(s => ({ exam: s.exam, name: s.name })),
   renderAll,
   flushLocalSave: () => { clearTimeout(saveTimer); saveState(); },
   setStorageScope: (userId) => { ACTIVE_STORAGE_KEY = userId ? `${STORAGE_KEY}:user:${userId}` : GUEST_STORAGE_KEY; },
@@ -338,6 +437,7 @@ window.studyApp = {
 
 renderAll();if(state.lastSaved)setSaveText('Último salvamento: '+new Date(state.lastSaved).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));else setSaveText('Salvo neste dispositivo');
 </script>
+<script type="module" src="/src/study-tools.js"></script>
 <script type="module" src="/src/cloud.js"></script>
 </body>
 </html>

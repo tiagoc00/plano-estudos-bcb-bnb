@@ -4,6 +4,9 @@ Aplicação baseada no dashboard HTML original, preparada para hospedagem na Ver
 
 ## O que foi adicionado
 
+- Módulo de simulados: cadastro por BCB, BNB ou ambos, seleção de disciplinas, total/acertos, tempo, banca/origem, observações, comparação e histórico.
+- Módulo de flashcards: criação/edição/exclusão, sessão de revisão, filtros e histórico por cartão. O agendamento utiliza FSRS-7 via `ts-fsrs`, com retenção desejada de 90% e avaliações Errei/Difícil/Bom/Fácil.
+
 - Dashboard aberto: é possível visualizar e estudar sem criar conta.
 - Modo visitante com salvamento local no navegador.
 - Login e criação de conta opcionais por e-mail e senha para sincronizar na nuvem.
@@ -35,7 +38,7 @@ A autenticação é opcional para navegar no dashboard. Para sincronizar na nuve
 
 ## 2. Configurar localmente
 
-Requisitos: Node.js 20.19+ ou 22.12+ e npm.
+Requisitos: Node.js 24.x e npm (necessário para `ts-fsrs` v6 / FSRS-7).
 
 ```bash
 npm install
@@ -145,7 +148,8 @@ Para trazer dados de outra instalação, use a exportação/importação JSON. O
 bcb-bnb-vercel/
 ├── index.html
 ├── src/
-│   └── cloud.js
+│   ├── cloud.js
+│   └── study-tools.js
 ├── supabase/
 │   └── migrations/
 │       └── 001_create_study_progress.sql
@@ -156,3 +160,12 @@ bcb-bnb-vercel/
 ├── vite.config.js
 └── README.md
 ```
+
+
+## Simulados e flashcards
+
+Os simulados são guardados dentro do mesmo documento JSON por usuário na tabela `study_progress`; não exigem nova tabela ou migração SQL. O painel calcula percentual de acertos, totais, tempo e comparações por concurso. A nota oficial ponderada não é inferida, pois pode depender dos pesos definidos no edital.
+
+Os flashcards também ficam no documento de progresso. O agendamento usa o pacote `ts-fsrs` v6 com FSRS-7, retenção desejada de 90%, passos iniciais curtos e quatro avaliações (Again/Hard/Good/Easy, exibidas como Errei/Difícil/Bom/Fácil). As revisões e o estado do agendador são persistidos em cada cartão. Isso implementa agendamento FSRS no dashboard, mas não sincroniza automaticamente com o aplicativo Anki.
+
+Após atualizar o repositório, confira em Vercel → Settings → Build and Deployment → Node.js Version se está selecionado Node.js 24.x. O campo `engines.node` do `package.json` também declara `24.x`.
