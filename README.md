@@ -4,10 +4,12 @@ Aplicação baseada no dashboard HTML original, preparada para hospedagem na Ver
 
 ## O que foi adicionado
 
-- Login e criação de conta por e-mail e senha.
-- Sincronização automática dos dados com Supabase após alterações.
+- Dashboard aberto: é possível visualizar e estudar sem criar conta.
+- Modo visitante com salvamento local no navegador.
+- Login e criação de conta opcionais por e-mail e senha para sincronizar na nuvem.
+- Sincronização automática dos dados com Supabase após alterações quando conectado.
 - Dados isolados por usuário com Row Level Security (RLS).
-- Cache local por conta para recuperação e uso temporário sem conexão.
+- Armazenamento local separado para visitante e para cada conta, evitando misturar dados ao sair.
 - Sincronização automática quando a conexão volta.
 - Importação e exportação do backup JSON já existente.
 - Mantidas as funcionalidades do painel: semanas/dias, grade de segunda a sexta, conteúdo programático, dúvidas, desempenho, cronograma e backup.
@@ -29,7 +31,7 @@ No Supabase, abra **Authentication → URL Configuration**:
 - Site URL: informe a URL de produção que a Vercel fornecerá, por exemplo `https://seu-projeto.vercel.app`.
 - Redirect URLs: adicione a URL de produção e, para desenvolvimento, `http://localhost:5173/**`.
 
-A autenticação usa e-mail e senha. Se a confirmação de e-mail estiver habilitada, o usuário deverá clicar no link recebido antes de entrar.
+A autenticação é opcional para navegar no dashboard. Para sincronizar na nuvem, use e-mail e senha. Se a confirmação de e-mail estiver habilitada, o usuário deverá clicar no link recebido antes de entrar. O botão **Entrar / Sincronizar** fica no topo do dashboard.
 
 ## 2. Configurar localmente
 
@@ -111,11 +113,11 @@ Faça a migração uma vez:
 
 1. Abra o HTML antigo no mesmo navegador em que seus dados estão salvos.
 2. Vá em **Backup e configurações → Baixar backup JSON**.
-3. Abra o novo site publicado e crie sua conta.
+3. Abra o novo site publicado. Você pode restaurar o backup sem conta para continuar no modo local ou clicar em **Entrar / Sincronizar** para entrar/criar uma conta.
 4. Entre em **Backup e configurações → Restaurar backup** e selecione o JSON exportado.
-5. O painel salvará os dados importados no cache local e sincronizará com a sua conta no Supabase.
+5. No modo visitante, os dados ficam neste navegador. Com uma conta conectada, o painel sincroniza os dados importados com o Supabase.
 
-O app também tenta migrar automaticamente o `localStorage` antigo se ele estiver na mesma origem. A exportação/importação JSON é o caminho confiável para migrar dados de `file://` para o domínio Vercel.
+Para trazer dados de outra instalação, use a exportação/importação JSON. O armazenamento antigo e o novo domínio não são compartilhados automaticamente pelo navegador.
 
 ## 5. Como os dados são protegidos
 
@@ -128,9 +130,13 @@ O app também tenta migrar automaticamente o `localStorage` antigo se ele estive
 
 ## 6. Comportamento do salvamento
 
-- As alterações são guardadas primeiro em cache local e enviadas ao Supabase após uma pequena pausa para agrupar mudanças.
+- Sem login, as alterações são salvas no armazenamento local deste navegador. Elas não são enviadas ao Supabase nem ficam disponíveis em outros dispositivos.
+- Com login, as alterações são guardadas primeiro no cache local da conta e enviadas ao Supabase após uma pequena pausa para agrupar mudanças.
+- O botão **Entrar / Sincronizar** abre a autenticação; **Sair** retorna ao modo visitante.
+- O espaço local do visitante é separado do espaço local de cada conta. Ao sair, o painel volta a mostrar apenas os dados do visitante.
+- Para uma conta nova sem dados na nuvem, o conteúdo significativo já existente no modo visitante é importado automaticamente para a conta. Se a conta já tiver dados na nuvem, esses dados remotos são carregados e o conteúdo visitante continua preservado no navegador.
 - O status no topo informa quando está salvando, sincronizado ou aguardando conexão.
-- Se a internet cair, o navegador mantém o estado no cache local e tenta sincronizar quando a conexão voltar.
+- Se a internet cair durante uma sessão autenticada, o navegador mantém o estado no cache local da conta e tenta sincronizar quando a conexão voltar.
 - Faça também backups JSON periódicos. Nenhum serviço de nuvem substitui uma cópia de segurança independente.
 
 ## Estrutura

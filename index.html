@@ -20,10 +20,10 @@
 </style>
 </head>
 <body>
-<div class="auth-overlay" id="cloudAuthOverlay" aria-modal="true" role="dialog" aria-labelledby="authTitle">
+<div class="auth-overlay hidden" id="cloudAuthOverlay" aria-modal="true" aria-hidden="true" role="dialog" aria-labelledby="authTitle">
   <div class="auth-card">
-    <div class="auth-brand"><div class="auth-logo">📚</div><div><div class="eyebrow">Área pessoal</div><h2 id="authTitle">Acesse seu plano de estudos</h2></div></div>
-    <p>Entre para sincronizar suas semanas, anotações, dúvidas e desempenho com segurança na nuvem.</p>
+    <div class="auth-brand"><div class="auth-logo">📚</div><div><div class="eyebrow">Sincronização na nuvem</div><h2 id="authTitle">Acesse seu plano de estudos</h2></div></div>
+    <p>Você pode usar o dashboard sem conta. Entre ou crie uma conta para sincronizar semanas, anotações, dúvidas e desempenho entre dispositivos.</p>
     <div id="authLoading" class="auth-feedback">Conectando ao serviço de autenticação…</div>
     <div id="authConfigError" class="auth-feedback error hidden">As variáveis do Supabase ainda não foram configuradas. Consulte o arquivo README do projeto.</div>
     <form id="authForm" class="hidden">
@@ -33,7 +33,8 @@
       <button class="btn primary" type="submit" id="authSubmit" style="width:100%">Entrar</button>
     </form>
     <div id="authModeArea" class="auth-actions hidden"><span class="small-text" id="authModeHint">Ainda não tem uma conta?</span><button type="button" class="auth-secondary" id="authModeToggle">Criar conta</button></div>
-    <div id="authFooterNote" class="small-text" style="margin-top:16px">Seus registros ficam vinculados à sua conta e não são compartilhados com outros usuários.</div>
+    <div class="auth-actions"><button type="button" class="auth-secondary" id="continueGuestBtn">Continuar sem conta</button></div>
+    <div id="authFooterNote" class="small-text" style="margin-top:12px">Sem login, seus dados ficam neste navegador. Com login, eles são sincronizados na sua conta e protegidos por usuário.</div>
   </div>
 </div>
 
@@ -45,7 +46,7 @@
       <h1>Banco Central + Banco do Nordeste</h1>
       <p>Plano integrado de estudos, acompanhamento de desempenho e caderno de dúvidas para pesquisar depois.</p>
     </div>
-    <div class="account-actions"><div class="save-status" id="saveStatus"><span class="dot"></span><span id="saveText">Aguardando conexão segura…</span></div><span class="account-email hidden" id="authUserLabel"></span><button class="btn small hidden" id="logoutBtn" type="button">Sair</button></div>
+    <div class="account-actions"><div class="save-status" id="saveStatus"><span class="dot"></span><span id="saveText">Salvo neste dispositivo</span></div><span class="account-email hidden" id="authUserLabel"></span><button class="btn small" id="loginBtn" type="button">Entrar / Sincronizar</button><button class="btn small hidden" id="logoutBtn" type="button">Sair</button></div>
   </div>
   <div class="top-meta">
     <span class="meta-pill">⏱ 3 horas por dia • 5 dias por semana</span>
@@ -195,12 +196,14 @@
     </section>
   </main>
 </div>
-<footer class="footer">Plano pessoal de estudos • Aplicação online • Dados sincronizados por conta no Supabase; cópias locais e backup JSON como proteção adicional.</footer>
+<footer class="footer">Plano pessoal de estudos • Dashboard aberto em modo visitante • Sincronização opcional por conta no Supabase • Backup JSON recomendado.</footer>
 </div>
 
 <script>
 'use strict';
 const STORAGE_KEY='plano_bcb_bnb_2027_v1';
+const GUEST_STORAGE_KEY=STORAGE_KEY+':guest';
+let ACTIVE_STORAGE_KEY=GUEST_STORAGE_KEY;
 const weekdays=['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'];
 const subjectNames=['Língua Portuguesa','Matemática e Raciocínio Lógico','Conhecimentos Bancários','Sistema Financeiro Nacional','Operações de Crédito','Produtos e Serviços Bancários','Direito Constitucional e Administrativo','Letramento em Tecnologia','Gestão Pública','Gestão de Pessoas','Gestão Logística e Patrimonial','Gestão Orçamentária e Financeira','Segurança Institucional','Cidadania e Conduta Pública','Redação','Revisão geral'];
 const weeklyPlan=[
@@ -251,9 +254,10 @@ function getTodayPlanPosition(){const today=new Date();today.setHours(12,0,0,0);
 const initialPosition=getTodayPlanPosition();
 let selectedWeekIndex=Number.isInteger(state.settings.selectedWeek)?Math.max(0,Math.min(14,state.settings.selectedWeek)):initialPosition.week;
 let selectedDayIndex=Number.isInteger(state.settings.selectedDay)?Math.max(0,Math.min(6,state.settings.selectedDay)):initialPosition.day;
-function loadState(){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return freshState();const parsed=JSON.parse(raw);if(!parsed||parsed.version!==1) return freshState();return {...freshState(),...parsed,settings:{...freshState().settings,...(parsed.settings||{})}};}catch(e){return freshState();}}
+function parseStateFromStorage(key){try{const raw=localStorage.getItem(key);if(!raw)return null;const parsed=JSON.parse(raw);if(!parsed||parsed.version!==1)return null;return {...freshState(),...parsed,settings:{...freshState().settings,...(parsed.settings||{})}};}catch(e){return null;}}
+function loadState(){return parseStateFromStorage(GUEST_STORAGE_KEY)||freshState();}
 let saveTimer=null;
-function saveState(){try{state.lastSaved=new Date().toISOString();localStorage.setItem(STORAGE_KEY,JSON.stringify(state));setSaveText('Salvo localmente às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));updateStorageSize();if(window.cloudSync&&window.cloudSync.isAuthenticated())window.cloudSync.queueSave(state);}catch(e){setSaveText('Não foi possível salvar localmente — exporte um backup');}}
+function saveState(){try{state.lastSaved=new Date().toISOString();localStorage.setItem(ACTIVE_STORAGE_KEY,JSON.stringify(state));setSaveText(window.cloudSync&&window.cloudSync.isAuthenticated()?'Salvando na nuvem…':'Salvo neste dispositivo às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));updateStorageSize();if(window.cloudSync&&window.cloudSync.isAuthenticated())window.cloudSync.queueSave(state);}catch(e){setSaveText('Não foi possível salvar localmente — exporte um backup');}}
 function queueSave(){setSaveText('Salvando…');clearTimeout(saveTimer);saveTimer=setTimeout(saveState,150);}
 function setSaveText(t){const el=document.getElementById('saveText');if(el)el.textContent=t;}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -306,7 +310,7 @@ function exportBackup(){const payload={...state,exportedAt:new Date().toISOStrin
 function importBackup(e){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||data.version!==1||!data.checks||!Array.isArray(data.doubts)||!Array.isArray(data.records))throw new Error('Formato inválido');if(!confirm('Restaurar este backup? Os dados atuais deste navegador serão substituídos.'))return;state={...freshState(),...data,settings:{...freshState().settings,...(data.settings||{})}};queueSave();renderAll();alert('Backup restaurado com sucesso.');}catch(err){alert('Não foi possível importar. Selecione um backup JSON gerado por este painel.');}finally{e.target.value='';}};reader.readAsText(file);}
 function clearAllData(){if(!confirm('Tem certeza de que deseja apagar todas as dúvidas, marcações e registros? Faça backup antes.'))return;if(!confirm('Confirmação final: esta ação não pode ser desfeita.'))return;state=freshState();saveState();clearNoteForm();renderAll();alert('Dados apagados. O plano voltou ao estado inicial.');}
 function saveSettings(){const goal=Number(document.getElementById('weeklyGoal').value),hours=Number(document.getElementById('dailyHours').value);if(goal<10||goal>1000){alert('Defina uma meta semanal entre 10 e 1000 questões.');return;}state.settings={weeklyGoal:goal,dailyHours:hours};queueSave();alert('Preferências salvas.');}
-function updateStorageSize(){try{const size=new Blob([localStorage.getItem(STORAGE_KEY)||'']).size;document.getElementById('storageSize').textContent=size<1024?size+' B':(size/1024).toFixed(1).replace('.',',')+' KB';}catch(e){document.getElementById('storageSize').textContent='Indisponível';}}
+function updateStorageSize(){try{const size=new Blob([localStorage.getItem(ACTIVE_STORAGE_KEY)||'']).size;document.getElementById('storageSize').textContent=size<1024?size+' B':(size/1024).toFixed(1).replace('.',',')+' KB';}catch(e){document.getElementById('storageSize').textContent='Indisponível';}}
 function renderAll(){fillSubjectOptions();renderToday();renderWeek();renderRoadmap();renderContent();renderDoubts();renderPerformance();renderDashboardStats();document.getElementById('weeklyGoal').value=state.settings.weeklyGoal;document.getElementById('dailyHours').value=state.settings.dailyHours;document.getElementById('studyDate').value=localDateKey();document.getElementById('welcomeDate').textContent='Hoje é '+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})+'. Siga um bloco por vez.';updateStorageSize();}
 
 window.studyApp = {
@@ -321,15 +325,18 @@ window.studyApp = {
     };
     if (Number.isInteger(state.settings.selectedWeek)) selectedWeekIndex = Math.max(0, Math.min(14, state.settings.selectedWeek));
     if (Number.isInteger(state.settings.selectedDay)) selectedDayIndex = Math.max(0, Math.min(6, state.settings.selectedDay));
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    try { localStorage.setItem(ACTIVE_STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
     renderAll();
   },
   setSaveText,
   renderAll,
+  flushLocalSave: () => { clearTimeout(saveTimer); saveState(); },
+  setStorageScope: (userId) => { ACTIVE_STORAGE_KEY = userId ? `${STORAGE_KEY}:user:${userId}` : GUEST_STORAGE_KEY; },
+  readStorageState: () => parseStateFromStorage(ACTIVE_STORAGE_KEY) || freshState(),
   storageKey: STORAGE_KEY
 };
 
-renderAll();if(state.lastSaved)setSaveText('Último salvamento: '+new Date(state.lastSaved).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));else setSaveText('Salvamento local ativado');
+renderAll();if(state.lastSaved)setSaveText('Último salvamento: '+new Date(state.lastSaved).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));else setSaveText('Salvo neste dispositivo');
 </script>
 <script type="module" src="/src/cloud.js"></script>
 </body>
