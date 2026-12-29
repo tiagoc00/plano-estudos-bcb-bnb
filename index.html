@@ -242,6 +242,7 @@
             </div>
             <div class="btn-row" style="margin-top:12px"><button class="btn primary" id="flashSaveBtn" type="submit">Adicionar cartão</button><button class="btn" id="flashClearBtn" type="button">Limpar</button></div>
           </form>
+          <div class="callout" style="margin:14px 0 0"><strong>Deck inicial (217 cartões):</strong> cobre todos os 203 tópicos do conteúdo programático — Português, Matemática, SFN, produtos bancários, Pronaf/FNE, Direito, Tecnologia, Gestão, Segurança, Cidadania e Redação. Os cartões já vêm prontos na primeira abertura, quando a coleção está vazia. Se você apagou algum, use o botão “Deck inicial (217)” na coleção abaixo para trazer de volta só os que faltam — sem duplicar os seus.</div>
           <div class="callout" style="margin:14px 0 0"><strong>Como criar bons cartões:</strong> uma pergunta por cartão, resposta objetiva e sem copiar parágrafos inteiros. Prefira conceitos, diferenças, exceções, fórmulas e artigos importantes.</div>
         </div>
         <div class="card">
@@ -249,7 +250,7 @@
           <div id="flashReviewArea"><div class="empty">Seus flashcards aparecerão aqui. Crie alguns cartões e clique em “Iniciar revisão”.</div></div>
         </div>
       </div>
-      <div class="card" style="margin-top:15px"><div class="page-head" style="margin-bottom:10px"><div><h3>Minha coleção</h3><p>Filtre por concurso e acompanhe o estado de cada cartão.</p></div></div><div class="filterbar"><select id="flashFilterExam"><option value="all">Todos os concursos</option><option value="Compartilhado">Compartilhados</option><option value="BCB">Banco Central</option><option value="BNB">BNB</option></select><input id="flashFilterSearch" class="search" placeholder="Buscar pergunta, disciplina ou tag..."></div><div id="flashCollection"></div></div>
+      <div class="card" style="margin-top:15px"><div class="page-head" style="margin-bottom:10px"><div><h3>Minha coleção</h3><p>Filtre por concurso e acompanhe o estado de cada cartão.</p></div><button class="btn small" type="button" onclick="window.studyTools?.restoreStarterDeck()">＋ Deck inicial (217)</button></div><div class="filterbar"><select id="flashFilterExam"><option value="all">Todos os concursos</option><option value="Compartilhado">Compartilhados</option><option value="BCB">Banco Central</option><option value="BNB">BNB</option></select><input id="flashFilterSearch" class="search" placeholder="Buscar pergunta, disciplina ou tag..."></div><div id="flashCollection"></div></div>
       <div class="small-text" style="margin-top:12px">Metodologia: FSRS-7 com retenção desejada de 90%, quatro avaliações e agendamento por cartão. “Errei” significa que você não lembrou; use “Difícil” somente quando lembrou com esforço. O agendamento não é uma cópia do aplicativo Anki e não sincroniza automaticamente com ele.</div>
     </section>
 
@@ -468,7 +469,7 @@ function blockLinkHtml(blockTitle){
   if(!url) return "";
   return `<a href="${esc(url)}" target="_blank" rel="noopener" class="block-link">▶ Assistir aula — ${esc(link.professor)}</a>`;
 }
-function freshState(){return {version:1,checks:{},weekChecks:{},roadmapChecks:{},doubts:[],records:[],simulations:[],flashcards:[],settings:{weeklyGoal:100,dailyHours:3,selectedWeek:null,selectedDay:null,flashcardNewPerDay:10,flashcardMaxReviews:100,flashcardDesiredRetention:0.9},lastSaved:null};}
+function freshState(){return {version:1,checks:{},weekChecks:{},roadmapChecks:{},doubts:[],records:[],simulations:[],flashcards:[],settings:{weeklyGoal:100,dailyHours:3,selectedWeek:null,selectedDay:null,flashcardNewPerDay:10,flashcardMaxReviews:100,flashcardDesiredRetention:0.9,starterDeckSeeded:false},lastSaved:null};}
 let state=loadState();
 const PLAN_START_DATE=new Date(2026,11,28,12,0,0); // Segunda-feira, 28/12/2026
 function getTodayPlanPosition(){const today=new Date();today.setHours(12,0,0,0);const start=new Date(PLAN_START_DATE);start.setHours(12,0,0,0);const diff=Math.floor((today-start)/86400000);if(diff>=0&&diff<105)return {week:Math.floor(diff/7),day:diff%7};return {week:0,day:(today.getDay()+6)%7};}
